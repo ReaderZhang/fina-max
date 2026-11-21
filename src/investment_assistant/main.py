@@ -401,6 +401,21 @@ def _cmd_alerts_toggle(args, settings) -> int:
     return 1
 
 
+def _cmd_alerts_events(args, settings) -> int:
+    database = getattr(args, "database", None) or _build_database(settings)
+    events = database.list_alert_events(limit=args.limit)
+    if not events:
+        print("没有触发记录。")
+        return 0
+    for event in events:
+        print(
+            f"#{event.id}  {event.triggered_at.isoformat(timespec='seconds')}  "
+            f"{event.symbol}  {event.delivery_status.value}  "
+            f"{event.message or '-'}"
+        )
+    return 0
+
+
 def _cmd_alerts_delete(args, settings) -> int:
     database = getattr(args, "database", None) or _build_database(settings)
     if database.delete_alert_rule(args.id):
@@ -486,6 +501,9 @@ def build_parser() -> argparse.ArgumentParser:
     alert_delete = alert_actions.add_parser("delete", help="删除提醒")
     alert_delete.add_argument("id", type=int)
     alert_delete.set_defaults(func=_cmd_alerts_delete)
+    alert_events = alert_actions.add_parser("events", help="查看触发记录")
+    alert_events.add_argument("--limit", type=int, default=20)
+    alert_events.set_defaults(func=_cmd_alerts_events)
 
     analyze = subparsers.add_parser("analyze", help="技术分析")
     analyze.add_argument("query", help="股票代码或名称")

@@ -4,6 +4,7 @@ A 股个人投资研究助理。当前完成 **Phase 1–4（数据端）**，�
 
 > 大模型（Phase 5）和微信（Phase 6）暂缓；Phase 0 环境/选型记录见
 > `ENVIRONMENT.md`、`TECHNICAL_DECISIONS.md`、`WECHAT_FEASIBILITY.md`。
+> 使用手册：`USAGE.md`；验收指南：`ACCEPTANCE.md`。
 > 需求与规则：`PRD.md`、`DEVELOPMENT.md`、`PROMPTS.md`。
 
 ## 当前能力
@@ -58,6 +59,7 @@ investment-assistant watchlist list
 investment-assistant alerts add <代码> <规则类型> [参数...]
 investment-assistant alerts list [--symbol 代码]
 investment-assistant alerts enable|disable|delete <id>
+investment-assistant alerts events [--limit 20]
 
 investment-assistant notify-test [--title ...] [--message ...] [--sound Glass]
 ```
@@ -184,7 +186,7 @@ fina-max/
 │   ├── alerts/               # rules / engine
 │   ├── messaging/            # base / macos / bark / notifier
 │   └── storage/              # database / backup
-└── tests/                    # 187 项离线测试 + fixtures
+└── tests/                    # 188 项离线测试 + fixtures
 ```
 
 ## 测试

@@ -1,6 +1,7 @@
 # Phase 1–4 数据端验收指南
 
 > 验收日期建议：2026-11-18
+> 使用手册：`USAGE.md`
 > 范围：Phase 1 项目骨架与存储、Phase 2 行情、Phase 3 指标、Phase 4 自选股/预警/推送。
 > Phase 5 AI、Phase 6 微信暂缓；Phase 7/8 未开始。
 
@@ -16,7 +17,7 @@ uv run ruff check .
 预期：
 
 ```text
-187 passed
+188 passed
 All checks passed!
 ```
 
@@ -208,7 +209,7 @@ uv run python scripts/daily_close.py --force
 
 ## 6. 建议验收顺序
 
-1. 跑第 0 节：pytest 187 项 + ruff。
+1. 跑第 0 节：pytest 188 项 + ruff。
 2. 跑第 1 节：数据库 init、env -i 密钥。
 3. 跑第 2 节：update + query + history。
 4. 跑第 3 节：analyze + indicators；用行情软件抽查 MACD/布林带。

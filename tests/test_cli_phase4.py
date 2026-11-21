@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import plistlib
+from datetime import datetime
 from pathlib import Path
 
 import pytest
 
 from investment_assistant.main import main
+from investment_assistant.models import AlertEvent, AlertRule, TriggerMode
+from investment_assistant.timeutil import SHANGHAI
 
 
 def test_watchlist_add_list_remove(database, capsys) -> None:
@@ -67,3 +70,30 @@ def test_launchd_templates_are_valid_plists() -> None:
             payload = plistlib.load(handle)
         assert payload["Label"].startswith("com.finamax.")
         assert "ProgramArguments" in payload
+
+
+def test_alert_events_list(database, capsys) -> None:
+    rule = database.create_alert_rule(
+        AlertRule(
+            symbol="600519.SH",
+            rule_type="price_above",
+            params={"price": 1500},
+            trigger_mode=TriggerMode.CROSS,
+        )
+    )
+    database.record_alert_event(
+        AlertEvent(
+            rule_id=rule.id,
+            symbol="600519.SH",
+            triggered_at=datetime(2026, 11, 20, 10, 0, tzinfo=SHANGHAI),
+            trigger_value=1500.0,
+            source="test",
+            message="价格达到 1500",
+            delivery_channel="macos",
+        )
+    )
+    assert main(["alerts", "events"], database=database) == 0
+    output = capsys.readouterr().out
+    assert "600519.SH" in output
+    assert "价格达到 1500" in output
+    assert "pending" in output
