@@ -195,4 +195,4 @@ uv run ruff check .
 - macOS 通知在专注模式下可能静默；Bark 需要用户安装 App 和 key。
 - launchd 模板未安装；安装需要用户确认。
 - 数据库没有迁移框架；结构变更需补迁移方案。
-- 项目尚未初始化 Git 仓库。
+- 已初始化 Git（main 分支），首次提交 `0685bbd`；`data/`、`logs/` 不入库。

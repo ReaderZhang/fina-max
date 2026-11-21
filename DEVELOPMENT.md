@@ -86,7 +86,7 @@ Phase 2–4 已记录：
 - 上交所股票列表没有行业字段；Phase 2 需要额外数据源。
 - 实际系统为 macOS 27.0，`PRD.md` 写的是 macOS 26；是否更新 PRD 需用户确认。
 - macOS 通知在专注模式下 `presented=0`，命令和通知中心登记成功，但肉眼可见性未确认。
-- 项目目录尚未初始化 Git；当前只有 `.gitignore`，需要用户确认后再 `git init`。
+- 已初始化 Git（main 分支），首次提交 `0685bbd`；`data/`、`logs/`、`.env` 已被忽略。
 - 电源设置为 AC/电池 1 分钟睡眠，`launchd` 任务在睡眠时不会执行；调整需用户批准（Phase 4）。
 - 大模型（Phase 5）和微信（Phase 6）未实现；DeepSeek 实际调用仍未验证（无 Key）。
 - `technical_indicators`、`news` 目前只有表结构，没有写入接口；指标按需计算，不落库。
