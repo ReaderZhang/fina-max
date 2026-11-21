@@ -57,6 +57,7 @@ class MessagingSettings(BaseModel):
 
     channels: list[str] = Field(default_factory=lambda: ["macos"])
     bark_key_env: str = "BARK_KEY"
+    macos_sound: str | None = None
 
 
 class LoggingSettings(BaseModel):

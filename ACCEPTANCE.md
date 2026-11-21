@@ -16,7 +16,7 @@ uv run ruff check .
 预期：
 
 ```text
-185 passed
+187 passed
 All checks passed!
 ```
 
@@ -149,19 +149,27 @@ ls -lt data/backups | head
 - [x] 非交易时段脚本直接退出（实测：晚间运行输出 `skipped: 非交易时段`）。
 - [x] 推送失败记录为 `failed`，可重试（测试）。
 - [x] 数据库在线备份与恢复（测试）。
-- [ ] **待用户执行**：安装 launchd 并观察实际调度（需要你明确批准安装）。
-- [ ] **待用户确认**：实际弹出一条 macOS 通知 / Bark 推送（本机未在盘中触发真实预警）。
+- [x] launchd 已安装并加载；`intraday` RunAtLoad 实测非交易时段退出，`daily` kickstart 实测非交易日跳过。
+- [x] macOS 通知已发送并登记到通知中心；横幅是否可见取决于脚本编辑器通知权限/专注模式，需你目视确认。
 - [ ] **待用户确认**：睡眠唤醒后的补跑行为（代码有行情过期保护，但没有做真实睡眠测试）。
 
 ### 推送渠道自测
 
 ```bash
-# macOS 本机通知（请在系统通知/专注模式下确认是否看到）
-uv run python - <<'PY'
-from investment_assistant.messaging.macos import MacOSNotifier
-print(MacOSNotifier().send("投资助理验收", "这是一条测试通知"))
-PY
+# 发送一条 macOS 测试通知
+uv run investment-assistant notify-test --sound Glass
+
+# 发送并检查通知中心记录 / 专注模式
+uv run python scripts/test_notification.py --sound Glass
 ```
+
+如果命令成功但看不到横幅：
+
+1. 系统设置 → 通知 → **脚本编辑器（Script Editor）** → 允许通知；
+2. 关闭专注模式，或在专注模式里允许脚本编辑器；
+3. 再运行一次 `notify-test`。
+
+`presented=0` 常见于专注模式静默；诊断脚本会打印 `focus_assertions`。
 
 Bark（可选）：
 
@@ -176,9 +184,10 @@ print(build_notifier(load_settings()).send("投资助理验收", "Bark 测试"))
 PY
 ```
 
-### launchd（需要你批准后才安装）
+### launchd（已安装）
 
-模板与安装/卸载命令见 `launchd/README.md`。安装前先手动验证：
+已于 2026-11-21 安装到 `~/Library/LaunchAgents/` 并加载。重装/卸载命令见 `launchd/README.md`。
+手动验证：
 
 ```bash
 uv run python scripts/run_alerts.py --force
@@ -199,12 +208,12 @@ uv run python scripts/daily_close.py --force
 
 ## 6. 建议验收顺序
 
-1. 跑第 0 节：pytest 185 项 + ruff。
+1. 跑第 0 节：pytest 187 项 + ruff。
 2. 跑第 1 节：数据库 init、env -i 密钥。
 3. 跑第 2 节：update + query + history。
 4. 跑第 3 节：analyze + indicators；用行情软件抽查 MACD/布林带。
 5. 跑第 4 节：watchlist/alerts、run_alerts 非交易退出、backup、daily_close --force。
-6. 决定是否安装 launchd（需要你的批准）。
+6. 确认 launchd 已安装并观察日志；不需要时按 `launchd/README.md` 卸载。
 7. 如果都通过，回复验收结论。
 
 ## 7. 验收回复格式
@@ -221,4 +230,4 @@ Phase 1–4 数据端验收通过；Phase 5 暂缓
 Phase 2 验收通过，进入 Phase 3
 ```
 
-在收到明确验收结论前，我不会开始 Phase 5，也不会安装 launchd。
+在收到明确验收结论前，我不会开始 Phase 5；launchd 已安装，可随时卸载。

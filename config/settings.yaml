@@ -38,3 +38,4 @@ alerts:
 messaging:
   channels: [macos]
   bark_key_env: BARK_KEY
+  # 可选：macos_sound: Glass

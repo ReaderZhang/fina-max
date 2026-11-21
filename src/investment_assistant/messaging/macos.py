@@ -14,14 +14,17 @@ def _applescript_escape(value: str) -> str:
 class MacOSNotifier:
     name = "macos"
 
-    def __init__(self, timeout: float = 15.0) -> None:
+    def __init__(self, timeout: float = 15.0, sound: str | None = None) -> None:
         self.timeout = timeout
+        self.sound = sound
 
     def send(self, title: str, message: str) -> DeliveryResult:
         script = (
             f'display notification "{_applescript_escape(message)}" '
             f'with title "{_applescript_escape(title)}"'
         )
+        if self.sound:
+            script += f' sound name "{_applescript_escape(self.sound)}"'
         try:
             result = subprocess.run(
                 ["osascript", "-e", script],

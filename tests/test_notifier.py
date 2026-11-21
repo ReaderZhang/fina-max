@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import json
 from types import SimpleNamespace
 
+from investment_assistant.main import main
 from investment_assistant.messaging.base import DeliveryResult
 from investment_assistant.messaging.macos import MacOSNotifier
 from investment_assistant.messaging.notifier import CompositeNotifier
@@ -56,3 +58,25 @@ def test_composite_all_fail() -> None:
     ).send("标题", "正文")
     assert result.success is False
     assert "a" in (result.error or "") and "b" in (result.error or "")
+
+
+def test_cli_notify_test_success(monkeypatch, capsys) -> None:
+    def fake_send(self, title, message):
+        return DeliveryResult(True, self.name)
+
+    monkeypatch.setattr(MacOSNotifier, "send", fake_send)
+    assert main(["notify-test"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["success"] is True
+    assert payload["channel"] == "macos"
+
+
+def test_cli_notify_test_failure(monkeypatch, capsys) -> None:
+    def fake_send(self, title, message):
+        return DeliveryResult(False, self.name, "not allowed")
+
+    monkeypatch.setattr(MacOSNotifier, "send", fake_send)
+    assert main(["notify-test"]) == 1
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["success"] is False
+    assert "not allowed" in payload["error"]

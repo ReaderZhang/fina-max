@@ -20,6 +20,7 @@ from investment_assistant.logging_setup import configure_logging
 from investment_assistant.market.calendar import TradingCalendar
 from investment_assistant.market.quotes import QuoteService
 from investment_assistant.market.stocks import MAJOR_INDICES, StockService
+from investment_assistant.messaging.macos import MacOSNotifier
 from investment_assistant.models import (
     AlertRule,
     MarketQuote,
@@ -409,6 +410,22 @@ def _cmd_alerts_delete(args, settings) -> int:
     return 1
 
 
+def _cmd_notify_test(args, settings) -> int:
+    notifier = MacOSNotifier(sound=args.sound or settings.messaging.macos_sound)
+    result = notifier.send(args.title, args.message)
+    print(
+        json.dumps(
+            {
+                "success": result.success,
+                "channel": result.channel,
+                "error": result.error,
+            },
+            ensure_ascii=False,
+        )
+    )
+    return 0 if result.success else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="investment-assistant", description="A 股个人投资助理")
     parser.add_argument("--settings", type=Path, default=None, help="settings.yaml 路径")
@@ -478,6 +495,12 @@ def build_parser() -> argparse.ArgumentParser:
     indicators = subparsers.add_parser("indicators", help="输出指标数值")
     indicators.add_argument("query", help="股票代码或名称")
     indicators.set_defaults(func=_cmd_indicators)
+
+    notify_test = subparsers.add_parser("notify-test", help="发送一条 macOS 测试通知")
+    notify_test.add_argument("--title", default="投资助理测试")
+    notify_test.add_argument("--message", default="这是一条来自投资助理的测试通知")
+    notify_test.add_argument("--sound", default=None, help="例如 Glass")
+    notify_test.set_defaults(func=_cmd_notify_test)
     return parser
 
 

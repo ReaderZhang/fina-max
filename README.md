@@ -58,6 +58,8 @@ investment-assistant watchlist list
 investment-assistant alerts add <代码> <规则类型> [参数...]
 investment-assistant alerts list [--symbol 代码]
 investment-assistant alerts enable|disable|delete <id>
+
+investment-assistant notify-test [--title ...] [--message ...] [--sound Glass]
 ```
 
 规则类型：
@@ -105,6 +107,15 @@ uv run investment-assistant alerts add 600519 cross_below_ma --period 20
 推送渠道：
 
 - macOS 通知：默认启用，仅本机可见。
+  ```bash
+  uv run investment-assistant notify-test --sound Glass
+  uv run python scripts/test_notification.py --sound Glass
+  ```
+  如果命令成功但看不到横幅：
+  1. 系统设置 → 通知 → **脚本编辑器（Script Editor）** → 允许通知，样式选“横幅”或“提醒”；
+  2. 关闭专注模式，或在专注模式里允许“脚本编辑器”；
+  3. 再运行一次 `notify-test`。
+  诊断脚本会读取通知中心记录并检查专注模式；`presented=0` 常见于专注模式静默。
 - Bark：在 `.env` / 环境变量中设置 `BARK_KEY`，并把
   `config/settings.yaml` 的 `messaging.channels` 设为 `[macos, bark]`。
 - 微信推送属于 Phase 6，见 `WECHAT_FEASIBILITY.md`。
@@ -119,7 +130,7 @@ uv run python scripts/backup_db.py
 ```
 
 launchd 模板在 `launchd/`，安装/卸载说明见 `launchd/README.md`。
-**安装需要用户明确确认**；本仓库不会自动安装。
+**重新安装需要用户明确确认**；当前已安装。
 
 - `com.finamax.intraday`：每 60 秒运行，脚本自己判断交易时段。
 - `com.finamax.daily`：周一至周五 16:30，更新日线、计算指标、备份。
@@ -173,7 +184,7 @@ fina-max/
 │   ├── alerts/               # rules / engine
 │   ├── messaging/            # base / macos / bark / notifier
 │   └── storage/              # database / backup
-└── tests/                    # 185 项离线测试 + fixtures
+└── tests/                    # 187 项离线测试 + fixtures
 ```
 
 ## 测试
