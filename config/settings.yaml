@@ -1,0 +1,40 @@
+# Phase 1 配置：只放当前阶段需要的项。
+# 相对路径以项目根目录为基准。
+
+app:
+  name: investment-assistant
+  timezone: Asia/Shanghai
+
+database:
+  path: data/investment_assistant.db
+  schema_path: database/schema.sql
+  busy_timeout_ms: 5000
+  backup_dir: data/backups
+  backup_keep: 7
+
+logging:
+  dir: logs
+  level: INFO
+  retention_days: 30
+
+indicators:
+  ma_periods: [5, 10, 20, 60, 120, 250]
+  macd_fast: 12
+  macd_slow: 26
+  macd_signal: 9
+  rsi_period: 14
+  boll_period: 20
+  boll_std: 2.0
+  boll_ddof: 1
+  atr_period: 14
+  adx_period: 14
+  volume_window: 20
+  params_version: v1
+
+alerts:
+  stale_quote_minutes: 10
+  intraday_check_seconds: 60
+
+messaging:
+  channels: [macos]
+  bark_key_env: BARK_KEY

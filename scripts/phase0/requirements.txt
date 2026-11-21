@@ -1,0 +1,8 @@
+# Phase 0 验证脚本的临时依赖（不是项目正式依赖）
+# Phase 1 会用 pyproject.toml 固定正式依赖；这里只是让验证可复现。
+akshare==1.20.42
+pandas==2.3.3
+numpy==2.2.6
+
+# 可选：Phase 3 指标交叉校验用，Phase 0 不强制安装
+# TA-Lib==0.8.3

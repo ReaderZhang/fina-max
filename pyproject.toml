@@ -1,0 +1,53 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "investment-assistant"
+version = "0.1.0"
+description = "Personal A-share investment assistant"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "akshare==1.20.42",
+    "httpx>=0.27,<1",
+    "numpy>=2.2,<3",
+    "pandas>=2.3,<3",
+    "pydantic>=2.9,<3",
+    "PyYAML>=6.0,<7",
+    "python-dotenv>=1.0,<2",
+]
+
+[project.scripts]
+investment-assistant = "investment_assistant.main:main"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3,<9",
+    "ruff>=0.16,<0.17",
+    "TA-Lib==0.8.3",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/investment_assistant"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+addopts = "-ra -m 'not network'"
+markers = [
+    "network: 需要访问网络的测试，默认不运行",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+# 项目文档和注释使用中文标点，这些规则不适用。
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/phase0/*.py" = ["E501"]

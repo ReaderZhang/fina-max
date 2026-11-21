@@ -1,0 +1,7 @@
+# 仅用于首次导入；之后以数据库为准。
+# 运行： uv run python scripts/import_config.py --watchlist config/watchlist.yaml
+watchlist:
+  - symbol: "600519"
+    note: "白酒"
+  - symbol: "000001"
+    note: "银行"

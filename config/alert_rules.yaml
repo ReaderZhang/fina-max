@@ -1,0 +1,13 @@
+# 仅用于首次导入；之后以数据库为准。
+# 运行： uv run python scripts/import_config.py --rules config/alert_rules.yaml
+rules:
+  - symbol: "600519"
+    rule_type: price_above
+    params:
+      price: 1500
+    cooldown_minutes: 60
+  - symbol: "600519"
+    rule_type: cross_below_ma
+    params:
+      period: 20
+    cooldown_minutes: 60
